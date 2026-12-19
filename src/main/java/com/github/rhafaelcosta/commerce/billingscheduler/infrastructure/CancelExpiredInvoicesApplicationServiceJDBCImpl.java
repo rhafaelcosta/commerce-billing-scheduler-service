@@ -31,14 +31,15 @@ public class CancelExpiredInvoicesApplicationServiceJDBCImpl implements CancelEx
     private static final String CANCEL_REASON = "Invoice expired";
 
     private static final String SELECT_EXPIRED_INVOICES_SQL = String.format("""
-                select i.id, ps.gateway_code from invoice i
-                 inner join payment_settings ps on i.payment_settings_id = ps.id
-                 where i.expires_at <= now() - interval '%d days'
-                   and i.status = ?
-                 order by i.expires_at asc
-                 limit ?
-                   for update
-                  skip locked
+                select i.id, ps.gateway_code
+                from invoice i
+                inner join payment_settings ps on i.payment_settings_id = ps.id
+                where i.expires_at <= now() - interval '%d days'
+                and i.status = ?
+                order by i.expires_at asc
+                limit ?
+                for update
+                skip locked
             """, EXPIRED_SINCE.toDays());
 
     private static final String UPDATE_INVOICE_STATUS_SQL = """
